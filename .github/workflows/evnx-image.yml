@@ -1,0 +1,52 @@
+# EVNX: build this branch's Documenso image and publish it to GHCR.
+# Used by EVNX Signature (sign.evnx.community, Coolify app documenso-web).
+# Image: ghcr.io/envision-nexus/documenso:<tag>  (tag = workflow input, or <branch>-<short sha> on push)
+name: EVNX image
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Image tag, e.g. v2.22.0-vi.1'
+        required: true
+  push:
+    branches: ['evnx/**']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the tag
+        id: meta
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then T="${{ inputs.tag }}"; else T="$(echo "${GITHUB_REF_NAME}" | tr '/' '-')-${GITHUB_SHA::7}"; fi
+          echo "tag=$T" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/envision-nexus/documenso:${{ steps.meta.outputs.tag }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.description=Documenso with Vietnamese translation (EVNX build, AGPL-3.0)
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

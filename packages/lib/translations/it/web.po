@@ -14115,6 +14115,10 @@ msgstr "Verticale"
 msgid "Vertical Align"
 msgstr "Allineamento verticale"
 
+#: packages/lib/constants/i18n.ts
+msgid "Vietnamese"
+msgstr ""
+
 #: apps/remix/app/components/embed/multisign/multi-sign-document-list.tsx
 #: apps/remix/app/components/forms/2fa/view-recovery-codes-dialog.tsx
 #: apps/remix/app/components/general/document/document-page-view-button.tsx
